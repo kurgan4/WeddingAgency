@@ -25,13 +25,13 @@ namespace WeddingAgency.Views.Pages
                     .OrderBy(c => c.Partners.PartnerName)
                     .ToList();
 
-                // 2. ИСПРАВЛЕНО: Ошибка pi устранена, сортировка идет по hp.ProductName
+                // 2. Загружаем розничные праздничные товары
                 GridProducts.ItemsSource = Core.Context.HolidayProducts
                     .Include("HolidayProductTypes")
                     .OrderBy(hp => hp.ProductName)
                     .ToList();
 
-                // 3. ДОБАВЛЕНО: Загружаем базу партнеров и подрядчиков агентства
+                // 3. Загружаем базу независимых исполнителей и фирм
                 GridPartners.ItemsSource = Core.Context.Partners
                     .Include("ItemCategories")
                     .OrderBy(p => p.ItemCategories.CategoryName)
@@ -40,38 +40,47 @@ namespace WeddingAgency.Views.Pages
             }
             catch (Exception ex)
             {
-                MyMessageBox.Show("Ошибка БД", $"Не удалось обновить списки: {ex.Message}");
+                MyMessageBox.Show("Ошибка БД", $"Не удалось обновить списки номенклатуры: {ex.Message}");
             }
         }
 
         private void BtnSaveService_Click(object sender, RoutedEventArgs e)
         {
+            // ИСПРАВЛЕНО: Сбрасываем фокус, принудительно завершая inline-редактирование ячейки
+            GridServices.Focus();
+
             var item = (sender as Button)?.DataContext as CatalogItems;
             if (item == null) return;
             try
             {
                 Core.Context.SaveChanges();
-                MyMessageBox.Show("Каталог", $"Изменения для услуги \"{item.ItemName}\" сохранены.");
+                MyMessageBox.Show("Каталог", $"Изменения для услуги \"{item.ItemName}\" успешно сохранены!");
                 RefreshDataGrids();
             }
-            catch (Exception ex) { MyMessageBox.Show("Ошибка", ex.Message); }
+            catch (Exception ex) { MyMessageBox.Show("Ошибка сохранения", ex.Message); }
         }
 
         private void BtnSaveProduct_Click(object sender, RoutedEventArgs e)
         {
+            // ИСПРАВЛЕНО: Сбрасываем фокус для фиксации текста ячейки товара
+            GridProducts.Focus();
+
             var item = (sender as Button)?.DataContext as HolidayProducts;
             if (item == null) return;
             try
             {
                 Core.Context.SaveChanges();
-                MyMessageBox.Show("Каталог", $"Изменения для товара \"{item.ProductName}\" сохранены.");
+                MyMessageBox.Show("Каталог", $"Изменения для товара \"{item.ProductName}\" успешно сохранены!");
                 RefreshDataGrids();
             }
-            catch (Exception ex) { MyMessageBox.Show("Ошибка", ex.Message); }
+            catch (Exception ex) { MyMessageBox.Show("Ошибка сохранения", ex.Message); }
         }
 
         private void BtnSavePartner_Click(object sender, RoutedEventArgs e)
         {
+            // ИСПРАВЛЕНО: Сбрасываем фокус для фиксации текста ячейки карточки партнера
+            GridPartners.Focus();
+
             var item = (sender as Button)?.DataContext as Partners;
             if (item == null) return;
             try
@@ -80,18 +89,17 @@ namespace WeddingAgency.Views.Pages
                 MyMessageBox.Show("Каталог", $"Данные партнера \"{item.PartnerName}\" успешно обновлены.");
                 RefreshDataGrids();
             }
-            catch (Exception ex) { MyMessageBox.Show("Ошибка", ex.Message); }
+            catch (Exception ex) { MyMessageBox.Show("Ошибка сохранения", ex.Message); }
         }
 
         private void BtnAdd_Click(object sender, RoutedEventArgs e)
         {
-            // Открываем окно в режиме соответствующей выбранной вкладки TabControl
             int mode = TabCatalogContainer.SelectedIndex;
             CatalogEditWindow editWindow = new CatalogEditWindow(mode, null) { Owner = Window.GetWindow(this) };
 
             if (editWindow.ShowDialog() == true)
             {
-                RefreshDataGrids(); // Мгновенно обновляем таблицы при успешном добавлении
+                RefreshDataGrids();
             }
         }
 
@@ -113,9 +121,8 @@ namespace WeddingAgency.Views.Pages
             CatalogEditWindow editWindow = new CatalogEditWindow(mode, selectedItem) { Owner = Window.GetWindow(this) };
             if (editWindow.ShowDialog() == true)
             {
-                RefreshDataGrids(); // Мгновенно обновляем таблицы при изменении данных
+                RefreshDataGrids();
             }
         }
-
     }
 }

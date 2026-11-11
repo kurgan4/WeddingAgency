@@ -242,5 +242,65 @@ namespace WeddingAgency.Views.Pages
             }
         }
 
+        private void BtnDeleteAccount_Click(object sender, RoutedEventArgs e)
+        {
+            if (_currentUser == null || Core.CurrentUserId == 0) return;
+
+            var result = MyMessageBox.Show("Удаление профиля",
+                "Вы действительно хотите безвозвратно удалить свой личный кабинет?\n\n" +
+                "В соответствии с политикой безопасности, ваши личные данные будут стерты, " +
+                "а доступ к аккаунту заблокирован.", true);
+
+            if (result != true) return;
+
+            try
+            {
+                var userInDb = Core.Context.Users.FirstOrDefault(u => u.UserID == Core.CurrentUserId);
+                if (userInDb != null)
+                {
+                    // ПРОВЕРКА: Были ли у пользователя реальные оплаченные заказы
+                    bool hasExecutedOrders = Core.Context.Events.Any(ev => ev.ClientID == Core.CurrentUserId && ev.Budget > 0);
+
+                    if (hasExecutedOrders)
+                    {
+                        // ПОДХОД А: ОБЕЗЛИЧИВАНИЕ (Если есть финансовые архивные чеки)
+                        // Генерируем случайный уникальный логин, чтобы освободить старый для регистрации
+                        userInDb.Login = "deleted_" + Guid.NewGuid().ToString().Substring(0, 8);
+                        userInDb.LastName = "[УДАЛЕН]";
+                        userInDb.FirstName = "[ПОЛЬЗОВАТЕЛЬ]";
+                        userInDb.Phone = "00000000000"; // Затираем телефон
+                        userInDb.Email = "deleted_" + Guid.NewGuid().ToString().Substring(0, 8) + "@agency.ru";
+                        userInDb.PasswordHash = "DELETED_ACCOUNT_BLOCKED_HASH_999"; // Ломаем пароль
+                        userInDb.IsActive = false; // Блокируем авторизацию в системе навсегда
+
+                        MyMessageBox.Show("Профиль обезличен",
+                            "Ваш профиль успешно деактивирован, а персональные данные удалены. " +
+                            "История заказов сохранена в архиве агентства в обезличенном виде.");
+                    }
+                    else
+                    {
+                        // ПОДХОД Б: ФИЗИЧЕСКОЕ УДАЛЕНИЕ (Если пользователь пустой и ничего не заказывал)
+                        Core.Context.Users.Remove(userInDb);
+                        MyMessageBox.Show("Аккаунт удален", "Ваш личный кабинет успешно полностью удален из системы. До свидания!");
+                    }
+
+                    // Сохраняем изменения в SQL Server
+                    Core.Context.SaveChanges();
+
+                    // Сбрасываем сессию и выкидываем на страницу авторизации
+                    Core.CurrentUserId = 0;
+                    if (NavigationService != null)
+                    {
+                        NavigationService.Navigate(new AuthPage());
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                MyMessageBox.Show("Ошибка безопасности", $"Не удалось безопасно аннулировать профиль: {ex.Message}");
+            }
+        }
+
+
     }
 }

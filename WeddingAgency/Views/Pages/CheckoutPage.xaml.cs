@@ -297,7 +297,7 @@ namespace WeddingAgency.Views.Pages
                     Core.Context.Transactions.Add(outgoingPayment);
                 }
                 Core.Context.SaveChanges();
-                MyMessageBox.Show("Успех", "Ваш заказ успешно оформлен! Данные локации и финансовые проводки сохранены в СУБД.");
+                MyMessageBox.Show("Успех", "Ваш заказ успешно оформлен!");
                 CartService.Clear();
                 NavigationService.Navigate(new CatalogPage());
             }

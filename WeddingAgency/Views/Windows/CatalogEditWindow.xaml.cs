@@ -52,6 +52,7 @@ namespace WeddingAgency.Views.Windows
                 PanelService.Visibility = Visibility.Visible;
                 if (_currentItem is CatalogItems service)
                 {
+                    // ИСПРАВЛЕНО: Привязка идет строго по числовому ID через SelectedValue
                     ComboPartners.SelectedValue = service.PartnerID;
                     TxtServiceName.Text = service.ItemName;
                     TxtServiceDesc.Text = service.Description;
@@ -65,6 +66,7 @@ namespace WeddingAgency.Views.Windows
                 PanelProduct.Visibility = Visibility.Visible;
                 if (_currentItem is HolidayProducts product)
                 {
+                    // ИСПРАВЛЕНО: Привязка по ProductTypeID
                     ComboProductTypes.SelectedValue = product.ProductTypeID;
                     TxtProductName.Text = product.ProductName;
                     TxtProductDesc.Text = product.Description;
@@ -78,6 +80,7 @@ namespace WeddingAgency.Views.Windows
                 PanelPartner.Visibility = Visibility.Visible;
                 if (_currentItem is Partners partner)
                 {
+                    // ИСПРАВЛЕНО: Привязка по CategoryID
                     ComboCategories.SelectedValue = partner.CategoryID;
                     TxtPartnerName.Text = partner.PartnerName;
                     TxtPartnerNotes.Text = partner.Notes;
@@ -88,6 +91,7 @@ namespace WeddingAgency.Views.Windows
                 }
             }
         }
+
 
         private void SetPreviewImage(string fullPath, Image imgControl)
         {

@@ -21,7 +21,7 @@
             <StackPanel x:Name="FormPanel">
                 <StackPanel x:Name="PanelService" Visibility="Collapsed">
                     <TextBlock Text="Выберите партнера:" FontWeight="SemiBold" Margin="0,0,0,4"/>
-                    <ComboBox x:Name="ComboPartners" DisplayMemberPath="PartnerName" Margin="0,0,0,12"/>
+                    <ComboBox x:Name="ComboPartners" SelectedValuePath="PartnerID" DisplayMemberPath="PartnerName" Margin="0,0,0,12"/>
                     <TextBlock Text="Название услуги:" FontWeight="SemiBold" Margin="0,0,0,4"/>
                     <TextBox x:Name="TxtServiceName" Margin="0,0,0,12"/>
                     <TextBlock Text="Описание услуги:" FontWeight="SemiBold" Margin="0,0,0,4"/>
@@ -43,7 +43,7 @@
                 <!-- Поля для ТОВАРА (HolidayProducts) -->
                 <StackPanel x:Name="PanelProduct" Visibility="Collapsed">
                     <TextBlock Text="Категория товара:" FontWeight="SemiBold" Margin="0,0,0,4"/>
-                    <ComboBox x:Name="ComboProductTypes" DisplayMemberPath="TypeName" Margin="0,0,0,12"/>
+                    <ComboBox x:Name="ComboProductTypes" SelectedValuePath="ProductTypeID" DisplayMemberPath="TypeName" Margin="0,0,0,12"/>
                     <TextBlock Text="Название товара:" FontWeight="SemiBold" Margin="0,0,0,4"/>
                     <TextBox x:Name="TxtProductName" Margin="0,0,0,12"/>
                     <TextBlock Text="Описание:" FontWeight="SemiBold" Margin="0,0,0,4"/>
@@ -65,7 +65,7 @@
                 <!-- Поля для ПАРТНЕРА (Partners) -->
                 <StackPanel x:Name="PanelPartner" Visibility="Collapsed">
                     <TextBlock Text="Направление деятельности (Категория):" FontWeight="SemiBold" Margin="0,0,0,4"/>
-                    <ComboBox x:Name="ComboCategories" DisplayMemberPath="CategoryName" Margin="0,0,0,12"/>
+                    <ComboBox x:Name="ComboCategories" SelectedValuePath="CategoryID" DisplayMemberPath="CategoryName" Margin="0,0,0,12"/>
                     <TextBlock Text="Имя специалиста / Название бренда:" FontWeight="SemiBold" Margin="0,0,0,4"/>
                     <TextBox x:Name="TxtPartnerName" Margin="0,0,0,12"/>
                     <TextBlock Text="Заметки / Описание:" FontWeight="SemiBold" Margin="0,0,0,4"/>

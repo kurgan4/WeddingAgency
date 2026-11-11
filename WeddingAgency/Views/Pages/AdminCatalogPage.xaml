@@ -26,14 +26,15 @@
         <!-- Главный контейнер управления разделами -->
         <TabControl x:Name="TabCatalogContainer" Grid.Row="2" Background="Transparent" BorderThickness="0">
 
-            <!-- ВКЛАДКА 1: УСЛУГИ КОМПАНИЙ -->
+            <!-- ВКЛАДКА 1: УСЛУГИ ПАРТНЕРОВ -->
             <TabItem Header="Услуги и предложения партнеров" Padding="15,6" FontSize="13" FontWeight="SemiBold">
                 <DataGrid x:Name="GridServices" AutoGenerateColumns="False" CanUserAddRows="False" Background="Transparent" BorderThickness="0" Margin="0,15,0,0">
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="Партнер / Компания" Binding="{Binding Partners.PartnerName}" Width="180" IsReadOnly="True"/>
-                        <DataGridTextColumn Header="Наименование услуги" Binding="{Binding ItemName}" Width="220"/>
-                        <DataGridTextColumn Header="Описание предложения" Binding="{Binding Description}" Width="*"/>
-                        <DataGridTextColumn Header="Стоимость (руб)" Binding="{Binding BasePrice, StringFormat={}{0:N2}}" Width="120"/>
+                        <!-- ИСПРАВЛЕНО: Двухсторонняя привязка для редактирования двойным кликом -->
+                        <DataGridTextColumn Header="Наименование услуги" Binding="{Binding ItemName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Width="220"/>
+                        <DataGridTextColumn Header="Описание предложения" Binding="{Binding Description, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Width="*"/>
+                        <DataGridTextColumn Header="Стоимость (руб)" Binding="{Binding BasePrice, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, StringFormat={}{0:N2}}" Width="120"/>
 
                         <DataGridTemplateColumn Header="Доступен" Width="100">
                             <DataGridTemplateColumn.CellTemplate>
@@ -59,9 +60,10 @@
                 <DataGrid x:Name="GridProducts" AutoGenerateColumns="False" CanUserAddRows="False" Background="Transparent" BorderThickness="0" Margin="0,15,0,0">
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="Категория" Binding="{Binding HolidayProductTypes.TypeName}" Width="150" IsReadOnly="True"/>
-                        <DataGridTextColumn Header="Название товара" Binding="{Binding ProductName}" Width="220"/>
-                        <DataGridTextColumn Header="Описание" Binding="{Binding Description}" Width="*"/>
-                        <DataGridTextColumn Header="Цена (руб)" Binding="{Binding Price, StringFormat={}{0:N2}}" Width="120"/>
+                        <!-- ИСПРАВЛЕНО: Двухсторонняя привязка для редактирования двойным кликом -->
+                        <DataGridTextColumn Header="Название товара" Binding="{Binding ProductName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Width="220"/>
+                        <DataGridTextColumn Header="Описание" Binding="{Binding Description, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Width="*"/>
+                        <DataGridTextColumn Header="Цена (руб)" Binding="{Binding Price, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, StringFormat={}{0:N2}}" Width="120"/>
 
                         <DataGridTemplateColumn Header="Доступен" Width="100">
                             <DataGridTemplateColumn.CellTemplate>
@@ -87,12 +89,12 @@
                 <DataGrid x:Name="GridPartners" AutoGenerateColumns="False" CanUserAddRows="False" Background="Transparent" BorderThickness="0" Margin="0,15,0,0">
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="Направление (Категория)" Binding="{Binding ItemCategories.CategoryName}" Width="180" IsReadOnly="True"/>
-                        <DataGridTextColumn Header="Имя / Бренд" Binding="{Binding PartnerName}" Width="200"/>
-                        <DataGridTextColumn Header="Заметки / Описание" Binding="{Binding Notes}" Width="*"/>
-                        <DataGridCheckBoxColumn Header="Фирма" Binding="{Binding IsCompany}" Width="90"/>
-                        <DataGridTextColumn Header="Ставка (руб/час)" Binding="{Binding PersonalPrice, StringFormat={}{0:N2}}" Width="130"/>
+                        <!-- ИСПРАВЛЕНО: Двухсторонняя привязка для редактирования двойным кликом -->
+                        <DataGridTextColumn Header="Имя / Бренд" Binding="{Binding PartnerName, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Width="200"/>
+                        <DataGridTextColumn Header="Заметки / Описание" Binding="{Binding Notes, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Width="*"/>
+                        <DataGridCheckBoxColumn Header="Фирма" Binding="{Binding IsCompany, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" Width="90"/>
+                        <DataGridTextColumn Header="Ставка (руб/час)" Binding="{Binding PersonalPrice, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged, StringFormat={}{0:N2}}" Width="130"/>
 
-                        <!-- Заморозка самого партнера -->
                         <DataGridTemplateColumn Header="Активен" Width="100">
                             <DataGridTemplateColumn.CellTemplate>
                                 <DataTemplate>

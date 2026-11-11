@@ -37,7 +37,8 @@
                         <TextBlock Text="Номер телефона:" FontWeight="SemiBold" Margin="0,0,0,5"/>
                         <TextBox x:Name="TxtPhone" Margin="0,0,0,20"/>
 
-                        <Button Content="Сохранить профиль" Click="BtnSave_Click" Padding="0,10" FontWeight="Bold"/>
+                        <Button Content="Сохранить профиль" Click="BtnSave_Click" Padding="0,10" FontWeight="Bold" Margin="0,0,0,5" />
+                        <Button Content="Удалить личный кабинет" Click="BtnDeleteAccount_Click" Padding="0,10" FontWeight="Bold" Background="{DynamicResource DangerBrush}" Foreground="White"/>
                     </StackPanel>
                 </Border>
 

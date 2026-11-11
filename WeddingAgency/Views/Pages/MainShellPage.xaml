@@ -10,12 +10,12 @@
 
     <Grid>
         <Grid.RowDefinitions>
-            <RowDefinition Height="65"/>
+            <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
 
-        <Border Grid.Row="0" BorderBrush="{DynamicResource InputBorderBrush}" BorderThickness="0,0,0,1" Background="{DynamicResource CardBackgroundBrush}">
-            <Grid Margin="15,0">
+        <Border Grid.Row="0" BorderBrush="{DynamicResource InputBorderBrush}" BorderThickness="0,0,0,1" Background="{DynamicResource CardBackgroundBrush}" Padding="15,10">
+            <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="*"/>
@@ -26,31 +26,28 @@
                     <TextBlock x:Name="TxtRoleTitle" Text="Роль: Гость" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis"/>
                     <TextBlock x:Name="TxtUserFullName" Text="Просматривающий" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis"/>
                 </StackPanel>
+                <WrapPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Left" ItemWidth="Auto" ItemHeight="Auto">
+                    <Button x:Name="BtnWedding" Content="Организация свадьбы" Click="BtnWedding_Click" Margin="0,4,6,4" Padding="10,6"/>
+                    <Button x:Name="BtnCatalog" Content="Каталог товаров" Click="BtnCatalog_Click" Margin="0,4,6,4" Padding="10,6"/>
+                    <Button x:Name="BtnOtherEvents" Content="Другие мероприятия" Click="BtnOtherEvents_Click" Margin="0,4,6,4" Padding="10,6"/>
+                    <Button x:Name="BtnProfile" Content="Профиль" Click="BtnProfile_Click" Margin="0,4,12,4" Padding="10,6"/>
 
-                <ScrollViewer Grid.Column="1" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled" PanningMode="HorizontalOnly" Focusable="False" VerticalAlignment="Center">
-                    <StackPanel Orientation="Horizontal">
-                        <Button x:Name="BtnWedding" Content="Организация свадьбы" Click="BtnWedding_Click" Margin="0,0,6,0" Padding="10,6"/>
-                        <Button x:Name="BtnCatalog" Content="Каталог товаров" Click="BtnCatalog_Click" Margin="0,0,6,0" Padding="10,6"/>
-                        <Button x:Name="BtnOtherEvents" Content="Другие мероприятия" Click="BtnOtherEvents_Click" Margin="0,0,6,0" Padding="10,6"/>
-                        <Button x:Name="BtnProfile" Content="Профиль" Click="BtnProfile_Click" Margin="0,0,12,0" Padding="10,6"/>
+                    <Border x:Name="AdminSeparator" Width="1.5" Height="22" Background="{DynamicResource InputBorderBrush}" Margin="0,4,12,4" VerticalAlignment="Center"/>
 
-                        <Border x:Name="AdminSeparator" Width="1.5" Height="22" Background="{DynamicResource InputBorderBrush}" Margin="0,0,12,0" VerticalAlignment="Center"/>
+                    <Button x:Name="BtnStats" Content="Статистика" Click="BtnStats_Click" Margin="0,4,6,4" Padding="10,6" Background="{DynamicResource AccentSecondaryBrush}"/>
+                    <Button x:Name="BtnManageCatalog" Content="Управление каталогом" Click="BtnManageCatalog_Click" Margin="0,4,6,4" Padding="10,6"/>
+                    <Button x:Name="BtnActiveEvents" Content="Действующие заказы" Click="BtnActiveEvents_Click" Margin="0,4,6,4" Padding="10,6"/>
+                    <Button x:Name="BtnNewRequests" Content="Прием заявок" Click="BtnNewRequests_Click" Margin="0,4,0,4" Padding="10,6"/>
+                </WrapPanel>
 
-                        <Button x:Name="BtnStats" Content="Статистика" Click="BtnStats_Click" Margin="0,0,6,0" Padding="10,6" Background="{DynamicResource AccentSecondaryBrush}"/>
-                        <Button x:Name="BtnManageCatalog" Content="Управление каталогом" Click="BtnManageCatalog_Click" Margin="0,0,6,0" Padding="10,6"/>
-                        <Button x:Name="BtnActiveEvents" Content="Действующие заказы" Click="BtnActiveEvents_Click" Margin="0,0,6,0" Padding="10,6"/>
-                        <Button x:Name="BtnNewRequests" Content="Прием заявок" Click="BtnNewRequests_Click" Padding="10,6"/>
-                    </StackPanel>
-                </ScrollViewer>
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="15,0,0,0">
+                    <Button x:Name="BtnCart" Content="Заказ" Click="BtnCart_Click" Margin="0,4,12,4" Padding="14,6" Background="{DynamicResource AccentMainBrush}" FontWeight="SemiBold"/>
 
-                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="10,0,0,0">
-                    <Button x:Name="BtnCart" Content="Заказ" Click="BtnCart_Click" Margin="0,0,12,0" Padding="14,6" Background="{DynamicResource AccentMainBrush}" FontWeight="SemiBold"/>
-
-                    <Button x:Name="BtnToggleTheme" Style="{StaticResource ThemeToggleButtonStyle}" Click="BtnToggleTheme_Click" ToolTip="Сменить тему" Margin="0,0,15,0" VerticalAlignment="Center" Width="32" Height="32">
+                    <Button x:Name="BtnToggleTheme" Style="{StaticResource ThemeToggleButtonStyle}" Click="BtnToggleTheme_Click" ToolTip="Сменить тему" Margin="0,4,15,4" VerticalAlignment="Center" Width="32" Height="32">
                         <Image Source="{DynamicResource ThemeIconSource}" Width="20" Height="24" RenderOptions.BitmapScalingMode="HighQuality"/>
                     </Button>
 
-                    <Button x:Name="BtnExit" Content="Выйти" Click="BtnExit_Click" Background="{DynamicResource DangerBrush}" Foreground="White" Padding="14,6" FontWeight="SemiBold"/>
+                    <Button x:Name="BtnExit" Content="Выйти" Click="BtnExit_Click" Background="{DynamicResource DangerBrush}" Foreground="White" Padding="14,6" FontWeight="SemiBold" Margin="0,4,0,4"/>
                 </StackPanel>
             </Grid>
         </Border>
