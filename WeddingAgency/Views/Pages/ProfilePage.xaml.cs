@@ -22,7 +22,7 @@ namespace WeddingAgency.Views.Pages
         {
             if (Core.CurrentUserId == 0) return;
 
-            try
+            try 
             {
                 _currentUser = Core.Context.Users.FirstOrDefault(u => u.UserID == Core.CurrentUserId);
                 if (_currentUser != null)
