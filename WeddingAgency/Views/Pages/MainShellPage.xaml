@@ -22,10 +22,20 @@
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
 
-                <StackPanel Grid.Column="0" VerticalAlignment="Center" Margin="0,0,15,0" MinWidth="140">
-                    <TextBlock x:Name="TxtRoleTitle" Text="Роль: Гость" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis"/>
-                    <TextBlock x:Name="TxtUserFullName" Text="Просматривающий" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis"/>
+                <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,15,0">
+                    <Image Source="/res/Icons/logo.png" 
+                           Width="38" 
+                           Height="38" 
+                           Margin="0,0,12,0" 
+                           Stretch="Uniform" 
+                           RenderOptions.BitmapScalingMode="HighQuality"/>
+
+                    <StackPanel VerticalAlignment="Center" MinWidth="120">
+                        <TextBlock x:Name="TxtRoleTitle" Text="Роль: Гость" FontSize="14" FontWeight="Bold" Foreground="{DynamicResource TextPrimaryBrush}" TextTrimming="CharacterEllipsis"/>
+                        <TextBlock x:Name="TxtUserFullName" Text="Просматривающий" FontSize="11" Foreground="{DynamicResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis"/>
+                    </StackPanel>
                 </StackPanel>
+
                 <WrapPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Left" ItemWidth="Auto" ItemHeight="Auto">
                     <Button x:Name="BtnWedding" Content="Организация свадьбы" Click="BtnWedding_Click" Margin="0,4,6,4" Padding="10,6"/>
                     <Button x:Name="BtnCatalog" Content="Каталог товаров" Click="BtnCatalog_Click" Margin="0,4,6,4" Padding="10,6"/>

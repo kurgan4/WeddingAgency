@@ -68,7 +68,8 @@
                             </Grid.RowDefinitions>
 
                             <Border Grid.Row="0" Background="{DynamicResource InputBorderBrush}" CornerRadius="10,10,0,0" ClipToBounds="True">
-                                <Image Source="{Binding ImagePath}" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                <Image Loaded="ProductImage_Loaded" Stretch="Uniform" HorizontalAlignment="Center" VerticalAlignment="Center" RenderOptions.BitmapScalingMode="HighQuality"/>
+
                             </Border>
 
                             <StackPanel Grid.Row="1" Margin="15">

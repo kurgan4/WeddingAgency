@@ -1,8 +1,10 @@
 ﻿using System;
+using System.IO;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using WeddingAgency.Services;
 
@@ -102,5 +104,46 @@ namespace WeddingAgency.Views.Pages
             }
             return null;
         }
+
+        private void PartnerImage_Loaded(object sender, RoutedEventArgs e)
+        {
+            var img = sender as Image;
+            var partner = img?.DataContext as Partners;
+            if (partner == null || string.IsNullOrEmpty(partner.ImagePath))
+            {
+                if (img != null) img.Source = null;
+                return;
+            }
+
+            try
+            {
+                string cleanName = System.IO.Path.GetFileName(partner.ImagePath);
+
+                var dir = new DirectoryInfo(AppDomain.CurrentDomain.BaseDirectory);
+                while (dir != null && dir.GetFiles("*.csproj").Length == 0)
+                {
+                    dir = dir.Parent;
+                }
+
+                if (dir != null)
+                {
+                    string fullPath = System.IO.Path.Combine(dir.FullName, "Images", cleanName);
+                    if (File.Exists(fullPath))
+                    {
+                        var bmp = new BitmapImage();
+                        bmp.BeginInit();
+                        bmp.UriSource = new Uri(fullPath, UriKind.Absolute);
+                        bmp.CacheOption = BitmapCacheOption.OnLoad;
+                        bmp.EndInit();
+                        img.Source = bmp;
+                        return;
+                    }
+                }
+                img.Source = null;
+            }
+            catch { img.Source = null; }
+        }
+
+
     }
 }

@@ -1,18 +1,10 @@
 ﻿using Microsoft.Win32;
 using System;
-using System.Collections.Generic;
 using System.IO;
 using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
 using System.Windows.Media.Imaging;
-using System.Windows.Shapes;
 
 namespace WeddingAgency.Views.Windows
 {
@@ -20,7 +12,7 @@ namespace WeddingAgency.Views.Windows
     {
         private int _mode; // 0 - Услуга, 1 - Товар, 2 - Партнер
         private object _currentItem;
-        private string _newAbsoluteFilePath = null;
+        private string _selectedFileName = null; // Хранит ТОЛЬКО имя файла для записи в БД
 
         public CatalogEditWindow(int mode, object item = null)
         {
@@ -44,15 +36,13 @@ namespace WeddingAgency.Views.Windows
 
         private void InitializeForm()
         {
-            if (_currentItem == null) TxtHeader.Text = "Добавление позиции";
-            else TxtHeader.Text = "Редактирование параметров";
+            TxtHeader.Text = _currentItem == null ? "Добавление позиции" : "Редактирование параметров";
 
             if (_mode == 0)
             {
                 PanelService.Visibility = Visibility.Visible;
                 if (_currentItem is CatalogItems service)
                 {
-                    // ИСПРАВЛЕНО: Привязка идет строго по числовому ID через SelectedValue
                     ComboPartners.SelectedValue = service.PartnerID;
                     TxtServiceName.Text = service.ItemName;
                     TxtServiceDesc.Text = service.Description;
@@ -66,7 +56,6 @@ namespace WeddingAgency.Views.Windows
                 PanelProduct.Visibility = Visibility.Visible;
                 if (_currentItem is HolidayProducts product)
                 {
-                    // ИСПРАВЛЕНО: Привязка по ProductTypeID
                     ComboProductTypes.SelectedValue = product.ProductTypeID;
                     TxtProductName.Text = product.ProductName;
                     TxtProductDesc.Text = product.Description;
@@ -80,7 +69,6 @@ namespace WeddingAgency.Views.Windows
                 PanelPartner.Visibility = Visibility.Visible;
                 if (_currentItem is Partners partner)
                 {
-                    // ИСПРАВЛЕНО: Привязка по CategoryID
                     ComboCategories.SelectedValue = partner.CategoryID;
                     TxtPartnerName.Text = partner.PartnerName;
                     TxtPartnerNotes.Text = partner.Notes;
@@ -92,37 +80,88 @@ namespace WeddingAgency.Views.Windows
             }
         }
 
-
-        private void SetPreviewImage(string fullPath, Image imgControl)
+        private void SetPreviewImage(string fileName, Image imgControl)
         {
-            if (string.IsNullOrEmpty(fullPath) || !File.Exists(fullPath)) { imgControl.Source = null; return; }
+            if (string.IsNullOrEmpty(fileName)) { imgControl.Source = null; return; }
             try
             {
-                BitmapImage bitmap = new BitmapImage();
-                bitmap.BeginInit();
-                bitmap.UriSource = new Uri(fullPath, UriKind.Absolute);
-                bitmap.CacheOption = BitmapCacheOption.OnLoad;
-                bitmap.EndInit();
-                imgControl.Source = bitmap;
+                string cleanName = System.IO.Path.GetFileName(fileName);
+
+                var dir = new DirectoryInfo(AppDomain.CurrentDomain.BaseDirectory);
+                while (dir != null && dir.GetFiles("*.csproj").Length == 0)
+                {
+                    dir = dir.Parent;
+                }
+
+                if (dir != null)
+                {
+                    string fullPath = System.IO.Path.Combine(dir.FullName, "Images", cleanName);
+                    if (File.Exists(fullPath))
+                    {
+                        var bmp = new BitmapImage();
+                        bmp.BeginInit();
+                        bmp.UriSource = new Uri(fullPath, UriKind.Absolute);
+                        bmp.CacheOption = BitmapCacheOption.OnLoad;
+                        bmp.EndInit();
+                        imgControl.Source = bmp;
+                        return;
+                    }
+                }
+                imgControl.Source = null;
             }
             catch { imgControl.Source = null; }
         }
 
+
         private void BtnBrowseImage_Click(object sender, RoutedEventArgs e)
         {
-            OpenFileDialog openFileDialog = new OpenFileDialog();
-            openFileDialog.Filter = "Графические файлы (*.png;*.jpg;*.jpeg)|*.png;*.jpg;*.jpeg";
-
-            if (openFileDialog.ShowDialog() == true)
+            var dialog = new OpenFileDialog
             {
-                // Запоминаем ПОЛНЫЙ абсолютный путь к файлу на компьютере
-                _newAbsoluteFilePath = openFileDialog.FileName;
+                Title = "Выберите изображение",
+                Filter = "Изображения (*.jpg;*.jpeg;*.png)|*.jpg;*.jpeg;*.png"
+            };
 
-                if (_mode == 0) { TxtServiceImgPath.Text = _newAbsoluteFilePath; SetPreviewImage(_newAbsoluteFilePath, ImgPreviewService); }
-                else if (_mode == 1) { TxtProductImgPath.Text = _newAbsoluteFilePath; SetPreviewImage(_newAbsoluteFilePath, ImgPreviewProduct); }
-                else if (_mode == 2) { TxtPartnerImgPath.Text = _newAbsoluteFilePath; SetPreviewImage(_newAbsoluteFilePath, ImgPreviewPartner); }
+            if (dialog.ShowDialog() != true) return;
+
+            try
+            {
+                string fileName = System.IO.Path.GetFileName(dialog.FileName);
+
+                var dir = new DirectoryInfo(AppDomain.CurrentDomain.BaseDirectory);
+                while (dir != null && dir.GetFiles("*.csproj").Length == 0)
+                {
+                    dir = dir.Parent;
+                }
+
+                if (dir == null)
+                {
+                    MessageBox.Show("Не удалось найти папку проекта (.csproj)");
+                    return;
+                }
+
+                string projImages = System.IO.Path.Combine(dir.FullName, "Images");
+                Directory.CreateDirectory(projImages);
+                string projDest = System.IO.Path.Combine(projImages, fileName);
+                File.Copy(dialog.FileName, projDest, true);
+
+                if (_mode == 0) TxtServiceImgPath.Text = fileName;
+                else if (_mode == 1) TxtProductImgPath.Text = fileName;
+                else if (_mode == 2) TxtPartnerImgPath.Text = fileName;
+
+                SetPreviewImage(fileName, _mode == 0 ? ImgPreviewService : (_mode == 1 ? ImgPreviewProduct : ImgPreviewPartner));
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show("Ошибка: " + ex.Message);
             }
         }
+
+
+
+
+
+
+
 
         private void BtnSave_Click(object sender, RoutedEventArgs e)
         {
@@ -131,38 +170,47 @@ namespace WeddingAgency.Views.Windows
                 if (_mode == 0)
                 {
                     var partner = ComboPartners.SelectedItem as Partners;
-                    if (partner == null || string.IsNullOrEmpty(TxtServiceName.Text) || !decimal.TryParse(TxtServicePrice.Text, out decimal price)) return;
+                    if (partner == null || string.IsNullOrEmpty(TxtServiceName.Text) || !decimal.TryParse(TxtServicePrice.Text, out decimal price))
+                    {
+                        MessageBox.Show("Заполните корректно все поля услуги!");
+                        return;
+                    }
 
                     var service = (_currentItem as CatalogItems) ?? new CatalogItems { IsActive = true };
                     service.PartnerID = partner.PartnerID;
                     service.ItemName = TxtServiceName.Text.Trim();
                     service.Description = TxtServiceDesc.Text.Trim();
                     service.BasePrice = price;
-
-                    // Сохраняем полный путь
-                    if (_newAbsoluteFilePath != null) service.ImagePath = _newAbsoluteFilePath;
+                    service.ImagePath = string.IsNullOrWhiteSpace(TxtServiceImgPath.Text) ? null : TxtServiceImgPath.Text.Trim();
 
                     if (_currentItem == null) Core.Context.CatalogItems.Add(service);
                 }
                 else if (_mode == 1)
                 {
                     var type = ComboProductTypes.SelectedItem as HolidayProductTypes;
-                    if (type == null || string.IsNullOrEmpty(TxtProductName.Text) || !decimal.TryParse(TxtProductPrice.Text, out decimal price)) return;
+                    if (type == null || string.IsNullOrEmpty(TxtProductName.Text) || !decimal.TryParse(TxtProductPrice.Text, out decimal price))
+                    {
+                        MessageBox.Show("Заполните корректно все поля товара!");
+                        return;
+                    }
 
                     var product = (_currentItem as HolidayProducts) ?? new HolidayProducts { IsActive = true };
                     product.ProductTypeID = type.ProductTypeID;
                     product.ProductName = TxtProductName.Text.Trim();
                     product.Description = TxtProductDesc.Text.Trim();
                     product.Price = price;
-
-                    if (_newAbsoluteFilePath != null) product.ImagePath = _newAbsoluteFilePath;
+                    product.ImagePath = string.IsNullOrWhiteSpace(TxtProductImgPath.Text) ? null : TxtProductImgPath.Text.Trim();
 
                     if (_currentItem == null) Core.Context.HolidayProducts.Add(product);
                 }
                 else if (_mode == 2)
                 {
                     var cat = ComboCategories.SelectedItem as ItemCategories;
-                    if (cat == null || string.IsNullOrEmpty(TxtPartnerName.Text) || !decimal.TryParse(TxtPartnerPrice.Text, out decimal price)) return;
+                    if (cat == null || string.IsNullOrEmpty(TxtPartnerName.Text) || !decimal.TryParse(TxtPartnerPrice.Text, out decimal price))
+                    {
+                        MessageBox.Show("Заполните корректно поля карточки партнера!");
+                        return;
+                    }
 
                     var partner = (_currentItem as Partners) ?? new Partners { IsActive = true };
                     partner.CategoryID = cat.CategoryID;
@@ -170,8 +218,7 @@ namespace WeddingAgency.Views.Windows
                     partner.Notes = TxtPartnerNotes.Text.Trim();
                     partner.IsCompany = CheckIsCompany.IsChecked ?? false;
                     partner.PersonalPrice = price;
-
-                    if (_newAbsoluteFilePath != null) partner.ImagePath = _newAbsoluteFilePath;
+                    partner.ImagePath = string.IsNullOrWhiteSpace(TxtPartnerImgPath.Text) ? null : TxtPartnerImgPath.Text.Trim();
 
                     if (_currentItem == null) Core.Context.Partners.Add(partner);
                 }
@@ -180,8 +227,12 @@ namespace WeddingAgency.Views.Windows
                 DialogResult = true;
                 Close();
             }
-            catch (Exception ex) { MessageBox.Show(ex.Message); }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Ошибка сохранения: {ex.Message}");
+            }
         }
+
 
         private void BtnCancel_Click(object sender, RoutedEventArgs e) => Close();
     }

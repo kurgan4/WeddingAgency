@@ -40,7 +40,8 @@
 
                             <!-- Маленькая круглая или скругленная аватарка 80х80 -->
                             <Border Grid.Column="0" Width="80" Height="80" CornerRadius="40" Background="{DynamicResource InputBorderBrush}" Margin="0,0,15,0" VerticalAlignment="Center" ClipToBounds="True">
-                                <Image Source="{Binding ImagePath}" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                <Image Loaded="PartnerImage_Loaded" Stretch="UniformToFill" RenderOptions.BitmapScalingMode="HighQuality"/>
+
                             </Border>
 
                             <!-- Описание бренда -->
