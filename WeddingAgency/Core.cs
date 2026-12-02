@@ -8,7 +8,7 @@ namespace WeddingAgency
 {
     internal class Core
     {
-        public static WeddingAgencyDBEntities2 Context = new WeddingAgencyDBEntities2();
+        public static WeddingAgencyDBEntities5 Context = new WeddingAgencyDBEntities5();
 
         public static int CurrentUserId { get; set; }
     }
